@@ -26,8 +26,6 @@
 
     # Ports allowed in the default zone (FedoraServer)
     firewall_allowed_ports:
-      # Tailscale WireGuard direct connections
-      - 41641/udp
       # Home Assistant Web UI & API
       - 8123/tcp
       # Home Assistant Sonos UPnP event subscription callbacks
@@ -36,9 +34,7 @@
       - 1900/udp
 
     # Interfaces assigned to the trusted zone
-    firewall_trusted_interfaces:
-      # Tailscale subnet routing interface
-      - tailscale0
+    firewall_trusted_interfaces: []
 
     firewall_current_services: >-
       {{ firewall_state.firewalld_info.zones[firewall_default_zone].services
