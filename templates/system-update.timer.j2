@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly Full System Updates and Reboot Timer
+ConditionPathExists=!/run/ostree-booted
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+RandomizedDelaySec=15m
+Persistent=false
+
+[Install]
+WantedBy=timers.target

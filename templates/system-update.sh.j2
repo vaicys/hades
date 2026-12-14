@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MODE="${1:-}"
+case "${MODE}" in
+    security)
+        /usr/bin/dnf5 --refresh upgrade --security -y
+        ;;
+    full)
+        /usr/bin/dnf5 --refresh upgrade -y
+        ;;
+    *)
+        echo "Usage: $0 <security|full>" >&2
+        exit 2
+        ;;
+esac
+
+# dnf5 needs-restarting exits 0 when clean, 1 when a reboot is required
+# (and writes /run/reboot-required when run as root).
+if /usr/bin/dnf5 needs-restarting; then
+    rm -f /run/motd.d/system-update
+    exit 0
+else
+    rc=$?
+fi
+
+if [ "${rc}" -ne 1 ]; then
+    exit "${rc}"
+fi
+
+if [ "${MODE}" = "security" ]; then
+    install -d -m 0755 /run/motd.d
+    printf '%s\n' \
+        "System reboot required after security updates (scheduled for 04:00 window)." \
+        > /run/motd.d/system-update
+    chmod 0644 /run/motd.d/system-update
+    echo "Security update requires a reboot; deferred to 04:00 maintenance window."
+    exit 0
+fi
+
+if ! /usr/bin/shutdown --show >/dev/null 2>&1; then
+    /usr/bin/shutdown -r +5 "Rebooting after applying package updates"
+fi

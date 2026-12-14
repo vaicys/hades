@@ -1,0 +1,11 @@
+[Unit]
+Description=4-Hourly Security Updates Timer
+ConditionPathExists=!/run/ostree-booted
+
+[Timer]
+OnCalendar=*-*-* 00,08,12,16,20:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Automatic Security Updates (No Reboot)
+ConditionPathExists=!/run/ostree-booted
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+ExecStart=/usr/local/sbin/system-update security
