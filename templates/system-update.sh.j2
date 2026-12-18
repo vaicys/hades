@@ -15,6 +15,12 @@ case "${MODE}" in
         ;;
 esac
 
+# Sync PackageKit metadata/transactions.db after dnf5 runs so Cockpit and Byobu
+# reflect the current update state without waiting for a PackageKit transaction.
+if [ -x /usr/bin/pkcon ]; then
+    /usr/bin/pkcon refresh force -p -y >/dev/null 2>&1 || true
+fi
+
 # dnf5 needs-restarting exits 0 when clean, 1 when a reboot is required
 # (and writes /run/reboot-required when run as root).
 if /usr/bin/dnf5 needs-restarting; then
