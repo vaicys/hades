@@ -43,4 +43,11 @@ restic forget \
 
 # Sync the local encrypted Restic repository to OneDrive (/Backups/Containers)
 rclone --config /etc/restic/rclone.conf sync \
-    /var/backups/containers onedrive-backups:
+    /var/backups/containers onedrive-backups: \
+    --fast-list \
+    --checkers 4 \
+    --transfers 4 \
+    --tpslimit 4 \
+    --tpslimit-burst 4 \
+    --onedrive-chunk-size 20Mi \
+    --log-level INFO

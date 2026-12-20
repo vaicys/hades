@@ -2,6 +2,7 @@
 - hosts: all
   collections:
     - ansible.posix
+    - community.general
   vars:
     media_root: /media/main
 
@@ -20,3 +21,4 @@
     - import_tasks: tasks/nfs.yml
     - import_tasks: tasks/firewall.yml
     - import_tasks: tasks/container-backup.yml
+      tags: [container-backup]

@@ -45,14 +45,55 @@
     mode: "0600"
   no_log: true
 
-- name: configure rclone for onedrive backup sync
-  template:
-    src: templates/rclone.conf.j2
-    dest: /etc/restic/rclone.conf
+# NOTE: Only static OneDrive remote settings (type, drive_id, drive_type,
+# optional custom client_id/client_secret, and the onedrive-backups alias)
+# are managed in /etc/restic/rclone.conf. The OAuth `token` key is left
+# unmanaged so live rotating refresh tokens are never overwritten.
+# On a fresh host, authenticate once after running this playbook:
+#   rclone --config /etc/restic/rclone.conf config reconnect _onedrive_root:
+- name: configure static non-secret onedrive settings in rclone.conf
+  community.general.ini_file:
+    path: /etc/restic/rclone.conf
+    section: "{{ item.section }}"
+    option: "{{ item.option }}"
+    value: "{{ item.value }}"
     owner: root
     group: root
     mode: "0600"
-    force: false
+    create: true
+  loop:
+    - section: _onedrive_root
+      option: type
+      value: onedrive
+    - section: _onedrive_root
+      option: drive_id
+      value: "{{ onedrive_drive_id }}"
+    - section: _onedrive_root
+      option: drive_type
+      value: "{{ onedrive_drive_type }}"
+    - section: onedrive-backups
+      option: type
+      value: alias
+    - section: onedrive-backups
+      option: remote
+      value: "_onedrive_root:Backups/Containers"
+
+- name: configure custom onedrive app credentials in rclone.conf
+  community.general.ini_file:
+    path: /etc/restic/rclone.conf
+    section: _onedrive_root
+    option: "{{ item.option }}"
+    value: "{{ item.value }}"
+    owner: root
+    group: root
+    mode: "0600"
+    create: true
+  loop:
+    - option: client_id
+      value: "{{ onedrive_client_id | default('') }}"
+    - option: client_secret
+      value: "{{ onedrive_client_secret | default('') }}"
+  when: item.value | length > 0
   no_log: true
 
 - name: configure restic environment file
