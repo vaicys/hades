@@ -11,14 +11,24 @@
 
   tasks:
     - import_tasks: tasks/common.yml
+      tags: [common]
     - import_tasks: tasks/automatic-updates.yml
+      tags: [automatic-updates]
     - import_tasks: tasks/cockpit.yml
+      tags: [cockpit]
     - import_tasks: tasks/podman.yml
+      tags: [podman]
     - import_tasks: tasks/cloudflared.yml
+      tags: [cloudflared]
     - import_tasks: tasks/home-assistant.yml
+      tags: [home-assistant]
     - import_tasks: tasks/qbittorrent.yml
+      tags: [qbittorrent]
     - import_tasks: tasks/plex.yml
+      tags: [plex]
     - import_tasks: tasks/nfs.yml
+      tags: [nfs]
     - import_tasks: tasks/firewall.yml
+      tags: [firewall]
     - import_tasks: tasks/container-backup.yml
       tags: [container-backup]
